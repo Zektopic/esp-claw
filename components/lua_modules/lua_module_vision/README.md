@@ -1,6 +1,22 @@
 # lua_module_vision
 
-Detect motion, colors, QR codes, and objects in `image.frame` images.
+Detect motion, colors, QR codes, and objects in `image.frame` images through `require("motion_detect")`, `require("color_detect")`, `require("qrcode_detect")`, or `require("espdet")`.
+
+## API
+
+| Function | Purpose |
+| --- | --- |
+| `motion.new(opts?)` | Create an independent motion detector. |
+| `detector:detect(frame)` | Compare a frame with the previous one and return motion state. |
+| `detector:reset()` | Clear previous-frame and alert state. |
+| `detector:close()` | Release the detector. |
+| `color_detect.detect(frame, opts?)` | Return the largest matching color blob. |
+| `color_detect.release()` | Release color detector resources early. |
+| `qrcode_detect.detect(frame, opts?)` | Return decoded QR codes and truncation status. |
+| `espdet.load(path, opts?)` | Load an object detection model. |
+| `espdet.detect(frame, opts?)` | Detect objects in an image frame. |
+| `espdet.detect(rgb565_bytes, width, height, opts?)` | Detect objects in raw RGB565LE bytes. |
+| `espdet.unload()` | Release the loaded model. |
 
 ## Modules
 
@@ -27,7 +43,9 @@ local detector = motion.new({
     hold_frames = 3,
 })
 
-local frame <close> = camera.get_frame(3000)
+local devices = camera.list_devices()
+local cam <close> = assert(camera.open(devices[1].path))
+local frame <close> = assert(cam:read(3000))
 local result = detector:detect(frame)
 
 if result.motion and result.box then
@@ -66,7 +84,9 @@ Results include `ready`, `motion`, `event`, `score`, and the smoothed display `b
 local camera = require("camera")
 local color_detect = require("color_detect")
 
-local frame <close> = camera.get_frame(3000)
+local devices = camera.list_devices()
+local cam <close> = assert(camera.open(devices[1].path))
+local frame <close> = assert(cam:read(3000))
 local result = color_detect.detect(frame, {
     source = { x = 0, y = 0, width = 240, height = 240 },
     h_min = 50,
