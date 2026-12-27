@@ -1,3 +1,6 @@
 allowBuilds:
   '@tailwindcss/oxide': true
   esbuild: true
+overrides:
+  semver@6: ^6.3.2
+  source-map-js: ^1.2.2
